@@ -1,0 +1,8 @@
+node_modules/
+dist/
+generated/
+.tmp/
+*.tsbuildinfo
+lab/.generated/
+.pack/
+examples/packed-consumer/tarballs/

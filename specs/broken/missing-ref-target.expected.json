@@ -1,0 +1,7 @@
+[
+  {
+    "level": "error",
+    "stage": "openapi",
+    "code": "MISSING_REF_TARGET"
+  }
+]

@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24]
+    env:
+      COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: Install
+        run: corepack pnpm install --frozen-lockfile
+      - name: Test
+        run: corepack pnpm test
+      - name: Generate the SDK
+        run: corepack pnpm generate
+      # The generated package only joins the workspace once it exists (D13).
+      - name: Link the generated SDK
+        run: corepack pnpm install --frozen-lockfile
+      - name: Type-check and build the generated SDK
+        run: corepack pnpm sdk:build
+      - name: Build the examples and the lab
+        run: corepack pnpm examples:build
+      - name: Run the failure scenarios
+        run: corepack pnpm lab all
+      - name: Pack
+        run: corepack pnpm pack:sdk
+      - name: Run the packed consumer and the packaging experiments
+        run: corepack pnpm lab packaging

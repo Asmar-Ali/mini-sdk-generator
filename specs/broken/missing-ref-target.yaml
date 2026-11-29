@@ -1,0 +1,22 @@
+openapi: 3.0.3
+info:
+  title: Broken
+  version: 1.0.0
+paths:
+  /v1/things:
+    get:
+      operationId: listThings
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Missing"
+components:
+  schemas:
+    Thing:
+      type: object
+      properties:
+        id:
+          type: string

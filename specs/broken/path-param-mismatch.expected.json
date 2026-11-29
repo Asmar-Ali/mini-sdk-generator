@@ -1,0 +1,12 @@
+[
+  {
+    "level": "error",
+    "stage": "openapi",
+    "code": "PATH_PARAM_MISMATCH"
+  },
+  {
+    "level": "error",
+    "stage": "openapi",
+    "code": "PATH_PARAM_MISMATCH"
+  }
+]

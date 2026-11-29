@@ -1,0 +1,13 @@
+{
+  "name": "@mini/lab",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@mini/generator": "workspace:*",
+    "@mini/payment-api": "workspace:*",
+    "payment-sdk": "link:../generated/payment-sdk",
+    "pino": "^10.4.0",
+    "yaml": "^2.9.1"
+  }
+}

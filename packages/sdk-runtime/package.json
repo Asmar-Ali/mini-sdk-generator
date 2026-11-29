@@ -1,0 +1,10 @@
+{
+  "name": "@mini/sdk-runtime",
+  "version": "0.1.0",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
+  "files": ["dist"],
+  "peerDependencies": { "zod": "^4.6.0" },
+  "devDependencies": { "zod": "^4.6.7" }
+}
