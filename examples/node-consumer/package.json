@@ -1,0 +1,7 @@
+{
+  "name": "@mini/node-consumer",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "dependencies": { "payment-sdk": "link:../../generated/payment-sdk" }
+}

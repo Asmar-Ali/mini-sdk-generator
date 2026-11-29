@@ -1,0 +1,7 @@
+[
+  {
+    "level": "error",
+    "stage": "openapi",
+    "code": "DUPLICATE_OPERATION_ID"
+  }
+]

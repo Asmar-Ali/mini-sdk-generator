@@ -1,0 +1,7 @@
+[
+  {
+    "level": "warning",
+    "stage": "compatibility",
+    "code": "RESERVED_WORD_RENAMED"
+  }
+]

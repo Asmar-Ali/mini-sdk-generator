@@ -1,0 +1,19 @@
+{
+  "name": "packed-consumer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/index.js"
+  },
+  "dependencies": {
+    "@mini/sdk-runtime": "file:./tarballs/runtime.tgz",
+    "payment-sdk": "file:./tarballs/payment-sdk.tgz"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "typescript": "~5.9.3"
+  }
+}

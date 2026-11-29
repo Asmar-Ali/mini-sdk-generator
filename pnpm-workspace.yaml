@@ -1,0 +1,6 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+  - "examples/node-consumer"
+  - "lab"
+  - "generated/*"

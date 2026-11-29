@@ -1,0 +1,7 @@
+[
+  {
+    "level": "error",
+    "stage": "openapi",
+    "code": "UNDEFINED_SECURITY_SCHEME"
+  }
+]

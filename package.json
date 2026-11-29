@@ -1,0 +1,30 @@
+{
+  "name": "mini-sdk-gen",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.23.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "bootstrap": "node scripts/bootstrap.mjs",
+    "build": "tsc -b",
+    "typecheck": "tsc -b && tsc -p tsconfig.test.json",
+    "test": "tsc -b && tsc -p tsconfig.test.json && vitest run",
+    "cli": "node packages/generator/dist/cli.js",
+    "generate": "node packages/generator/dist/cli.js generate --spec specs/payment-api.yaml --output generated/payment-sdk",
+    "sdk:build": "node -e \"require('node:fs').rmSync('generated/payment-sdk/dist',{recursive:true,force:true})\" && tsc -p generated/payment-sdk",
+    "examples:build": "tsc -p examples/node-consumer && tsc -p lab",
+    "api": "node apps/payment-api/dist/server.js",
+    "consumer": "node examples/node-consumer/dist/index.js",
+    "lab": "node lab/dist/run.js",
+    "pack:sdk": "node scripts/pack.mjs"
+  },
+  "devDependencies": {
+    "@mini/sdk-runtime": "workspace:*",
+    "@types/node": "^22.20.7",
+    "typescript": "~5.9.3",
+    "vitest": "^5.1.2",
+    "zod": "^4.6.7"
+  }
+}

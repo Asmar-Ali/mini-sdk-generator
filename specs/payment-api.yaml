@@ -1,0 +1,435 @@
+# Hand-written contract for apps/payment-api. Never generated from the routes.
+openapi: 3.0.3
+info:
+  title: Payment API
+  version: 1.0.0
+  description: Customers and payments. Money is an integer in minor units.
+servers:
+  - url: http://localhost:4000
+tags:
+  - name: Health
+  - name: Customers
+  - name: Payments
+
+# Either an OAuth token or an API key. Operations override this with the scope they need.
+security:
+  - oauth2: []
+  - apiKeyAuth: []
+
+paths:
+  /health:
+    get:
+      tags: [Health]
+      operationId: getHealth
+      description: Liveness check. Public.
+      security: []
+      responses:
+        "200":
+          description: The API is up
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+
+  /v1/customers:
+    get:
+      tags: [Customers]
+      operationId: listCustomers
+      security:
+        - oauth2: ["payments:read"]
+        - apiKeyAuth: []
+      description: Lists customers, one page at a time.
+      parameters:
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Cursor"
+      responses:
+        "200":
+          description: A page of customers
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CustomerList"
+        "400":
+          description: Invalid query
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+    post:
+      tags: [Customers]
+      operationId: createCustomer
+      security:
+        - oauth2: ["payments:write"]
+        - apiKeyAuth: []
+      description: Creates a customer.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCustomerRequest"
+      responses:
+        "201":
+          description: The created customer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Customer"
+        "400":
+          description: Invalid request body
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /v1/customers/{id}:
+    get:
+      tags: [Customers]
+      operationId: getCustomer
+      security:
+        - oauth2: ["payments:read"]
+        - apiKeyAuth: []
+      description: Fetches one customer.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: The customer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Customer"
+        "404":
+          description: No such customer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /v1/payments:
+    get:
+      tags: [Payments]
+      operationId: listPayments
+      security:
+        - oauth2: ["payments:read"]
+        - apiKeyAuth: []
+      description: Lists payments, optionally filtered by customer and status.
+      parameters:
+        - name: customerId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: status
+          in: query
+          description: Repeat to match any of several statuses.
+          schema:
+            type: array
+            items:
+              $ref: "#/components/schemas/PaymentStatus"
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Cursor"
+      responses:
+        "200":
+          description: A page of payments
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentList"
+        "400":
+          description: Invalid query
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+    post:
+      tags: [Payments]
+      operationId: createPayment
+      security:
+        - oauth2: ["payments:write"]
+        - apiKeyAuth: []
+      description: Creates a pending payment.
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePaymentRequest"
+      responses:
+        "201":
+          description: The created payment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payment"
+        "400":
+          description: Invalid body or unknown customer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /v1/payments/{id}:
+    get:
+      tags: [Payments]
+      operationId: getPayment
+      security:
+        - oauth2: ["payments:read"]
+        - apiKeyAuth: []
+      description: Fetches one payment.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: The payment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payment"
+        "404":
+          description: No such payment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /v1/payments/{id}/refund:
+    post:
+      tags: [Payments]
+      operationId: refundPayment
+      security:
+        - oauth2: ["refunds:write"]
+        - apiKeyAuth: []
+      description: Refunds a completed payment in full.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefundRequest"
+      responses:
+        "201":
+          description: The refund
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Refund"
+        "404":
+          description: No such payment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "409":
+          description: Already refunded, not refundable, or the same Idempotency-Key is in progress
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+components:
+  securitySchemes:
+    oauth2:
+      type: oauth2
+      flows:
+        clientCredentials:
+          tokenUrl: /oauth/token
+          scopes:
+            payments:read: Read customers and payments
+            payments:write: Create customers and payments
+            refunds:write: Refund payments
+    apiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      description: Repeating a request with the same key returns the original result.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 255
+    Id:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    Limit:
+      name: limit
+      in: query
+      description: Page size, default 20.
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+    Cursor:
+      name: cursor
+      in: query
+      description: The nextCursor of the previous page.
+      schema:
+        type: string
+
+  schemas:
+    Health:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+
+    RefundRequest:
+      type: object
+      properties:
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 200
+
+    Refund:
+      type: object
+      required: [id, paymentId, amount, currency, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        paymentId:
+          type: string
+          format: uuid
+        amount:
+          type: integer
+          minimum: 1
+        currency:
+          type: string
+          minLength: 3
+          maxLength: 3
+        reason:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    Customer:
+      type: object
+      required: [id, name, email, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        email:
+          type: string
+          maxLength: 254
+        createdAt:
+          type: string
+          format: date-time
+
+    CustomerList:
+      type: object
+      required: [data, nextCursor]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Customer"
+        nextCursor:
+          type: string
+          nullable: true
+
+    CreateCustomerRequest:
+      type: object
+      required: [name, email]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        email:
+          type: string
+          maxLength: 254
+
+    PaymentStatus:
+      type: string
+      enum: [pending, completed, failed, refunded]
+
+    Payment:
+      type: object
+      required: [id, customerId, amount, currency, status, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        customerId:
+          type: string
+          format: uuid
+        amount:
+          type: integer
+          minimum: 1
+          description: Minor units, for example cents.
+        currency:
+          type: string
+          minLength: 3
+          maxLength: 3
+        status:
+          $ref: "#/components/schemas/PaymentStatus"
+        createdAt:
+          type: string
+          format: date-time
+
+    PaymentList:
+      type: object
+      required: [data, nextCursor]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Payment"
+        nextCursor:
+          type: string
+          nullable: true
+
+    CreatePaymentRequest:
+      type: object
+      required: [customerId, amount, currency]
+      properties:
+        customerId:
+          type: string
+          format: uuid
+        amount:
+          type: integer
+          minimum: 1
+        currency:
+          type: string
+          minLength: 3
+          maxLength: 3
+
+    ErrorEnvelope:
+      type: object
+      required: [error]
+      properties:
+        error:
+          $ref: "#/components/schemas/ErrorDetail"
+
+    ErrorDetail:
+      type: object
+      required: [type, message, requestId]
+      properties:
+        type:
+          type: string
+        message:
+          type: string
+        requestId:
+          type: string
+          format: uuid

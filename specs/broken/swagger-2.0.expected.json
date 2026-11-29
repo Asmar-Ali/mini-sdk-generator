@@ -1,0 +1,7 @@
+[
+  {
+    "level": "error",
+    "stage": "compatibility",
+    "code": "UNSUPPORTED_OPENAPI_VERSION"
+  }
+]

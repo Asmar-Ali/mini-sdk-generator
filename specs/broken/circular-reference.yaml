@@ -1,0 +1,29 @@
+openapi: 3.0.3
+info:
+  title: Broken
+  version: 1.0.0
+paths:
+  /v1/things:
+    get:
+      operationId: listThings
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Thing"
+components:
+  schemas:
+    Thing:
+      type: object
+      properties:
+        parent:
+          $ref: "#/components/schemas/Parent"
+    Parent:
+      type: object
+      properties:
+        children:
+          type: array
+          items:
+            $ref: "#/components/schemas/Thing"
